@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFR Logger — Neon Edition</title>
+<style>
+  :root {
+    --bg-dark: #020510;
+    --bg-light: #00152d;
+    --neon-blue: #00ffff;
+    --neon-glow: 0 0 10px #00ffff, 0 0 20px #0099ff;
+    --text-light: #dffcff;
+    --muted: #8cbccc;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, var(--bg-dark), var(--bg-light));
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 30px;
+  }
+
+  /* PANEL UKŁAD */
+  .panel {
+    background: rgba(0, 20, 40, 0.6);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.1);
+    border-radius: 18px;
+    backdrop-filter: blur(6px);
+    padding: 24px;
+  }
+
+  .left {
+    width: 520px;
+  }
+
+  .right {
+    flex: 1;
+    min-width: 350px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  /* TYTUŁ */
+  h1 {
+    color: var(--neon-blue);
+    text-shadow: var(--neon-glow);
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+  }
+
+  p.desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  /* FORMULARZ */
+  form label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  form input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,255,255,0.1);
+    background: rgba(0,0,0,0.25);
+    color: var(--text-light);
+    font-size: 1rem;
+    outline: none;
+    transition: box-shadow 0.2s ease, border 0.2s ease;
+  }
+
+  form input:focus {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0,255,255,0.3);
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Krótsze pola */
+  #squawk, #sid {
+    width: 100px;
+  }
+
+  /* Lekko przesunięte QNH, IFL */
+  #qnh, #ifl {
+    width: 140px;
+    margin-left: -6px;
+  }
+
+  /* Nickname pełna szerokość */
+  #nick {
+    width: 100%;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(0,255,255,0.15);
+    color: var(--neon-blue);
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: 0.2s;
+  }
+
+  .btn:hover {
+    background: rgba(0,255,255,0.25);
+    box-shadow: var(--neon-glow);
+  }
+
+  .btn.danger {
+    color: #ff8080;
+    background: rgba(255,0,0,0.15);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid rgba(0,255,255,0.15);
+    margin: 20px 0;
+  }
+
+  /* LISTA ZAPISÓW */
+  .record {
+    background: rgba(0,10,20,0.4);
+    border-left: 3px solid var(--neon-blue);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .record strong {
+    color: var(--neon-blue);
+  }
+
+  .record small {
+    color: var(--muted);
+  }
+
+  .nick-title {
+    font-weight: bold;
+    color: var(--neon-blue);
+    text-shadow: 0 0 8px #00e6ff;
+    margin-bottom: 6px;
+  }
+
+  .record button {
+    float: right;
+    background: transparent;
+    color: #ff8c8c;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 950px) {
+    body { flex-direction: column; }
+    .left, .right { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="panel left">
+    <h1>IFR Logger ✈️</h1>
+    <p class="desc">Wprowadź dane IFR — zapisywane lokalnie na urządzeniu (LocalStorage).</p>
+
+    <form id="ifrForm">
+      <div class="row">
+        <div>
+          <label for="squawk">Squawk</label>
+          <input id="squawk" type="text" maxlength="4" placeholder="7000">
+        </div>
+        <div>
+          <label for="qnh">QNH</label>
+          <input id="qnh" type="text" maxlength="4" placeholder="1013">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="sid">SID</label>
+          <input id="sid" type="text" maxlength="6" placeholder="KRA1">
+        </div>
+        <div>
+          <label for="ifl">IFL</label>
+          <input id="ifl" type="text" maxlength="4" placeholder="250">
+        </div>
+      </div>
+
+      <label for="nick">Nickname</label>
+      <input id="nick" type="text" placeholder="TwójNick" required>
+
+      <br><br>
+      <button type="submit" class="btn">💾 Zapisz IFR</button>
+      <button type="button" id="clearAll" class="btn danger">🗑 Wyczyść dane</button>
+    </form>
+  </div>
+
+  <div class="panel right">
+    <h1>Historia zapisów</h1>
+    <div id="list"></div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'ifrs_v2';
+
+function readData() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+}
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function addRecord(entry) {
+  const data = readData();
+  const nick = entry.nickname;
+  data[nick] = data[nick] || [];
+  data[nick].push(entry);
+  saveData(data);
+  render();
+}
+function deleteRecord(nick, index) {
+  const data = readData();
+  data[nick].splice(index, 1);
+  if (data[nick].length === 0) delete data[nick];
+  saveData(data);
+  render();
+}
+function clearAll() {
+  if (confirm('Czy na pewno usunąć wszystkie dane?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    render();
+  }
+}
+function render() {
+  const data = readData();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const nicks = Object.keys(data);
+  if (nicks.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted)">Brak zapisanych IFR.</p>';
+    return;
+  }
+  nicks.forEach(nick => {
+    const div = document.createElement('div');
+    div.innerHTML = `<div class="nick-title">${nick}</div>`;
+    data[nick].forEach((r, i) => {
+      const rec = document.createElement('div');
+      rec.className = 'record';
+      rec.innerHTML = `
+        <button title="Usuń wpis" onclick="deleteRecord('${nick}', ${i})">✖</button>
+        <div><strong>Squawk:</strong> ${r.squawk || '-'} | <strong>QNH:</strong> ${r.qnh || '-'}</div>
+        <div><strong>SID:</strong> ${r.sid || '-'} | <strong>IFL:</strong> ${r.ifl || '-'}</div>
+        <small>${new Date(r.time).toLocaleString()}</small>
+      `;
+      div.appendChild(rec);
+    });
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('ifrForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const entry = {
+    squawk: document.getElementById('squawk').value.trim(),
+    qnh: document.getElementById('qnh').value.trim(),
+    sid: document.getElementById('sid').value.trim(),
+    ifl: document.getElementById('ifl').value.trim(),
+    nickname: document.getElementById('nick').value.trim(),
+    time: new Date().toISOString()
+  };
+  if (!entry.nickname) return alert('Podaj Nickname!');
+  addRecord(entry);
+  e.target.reset();
+  document.getElementById('nick').value = entry.nickname;
+});
+document.getElementById('clearAll').addEventListener('click', clearAll);
+
+render();
+</script>
+</body>
+</html>
